@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+# The wrapper's scripts and its jar are made by `gradle wrapper`, from the version pinned in
+# gradle/wrapper/gradle-wrapper.properties. They're left out so there's no binary here to take on trust.
+/gradlew
+/gradlew.bat
+/gradle/wrapper/gradle-wrapper.jar
+__pycache__/

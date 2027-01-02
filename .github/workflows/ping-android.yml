@@ -1,0 +1,206 @@
+name: Ping for Android
+
+on:
+  push:
+    branches: ["ping/**"]
+    paths:
+      - apps/ping/android/**
+      - public/ping/vectors.json
+      - .github/workflows/ping-android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ping-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    name: The rules, against the shared examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out Ping only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/ping/
+            /public/ping/
+          fetch-depth: 1
+      # The machine's own Java 17 and Gradle are used to make gradlew. The Gradle that builds is the one pinned in the project.
+      - name: Make gradlew
+        working-directory: apps/ping/android
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          Tools/wrapper.sh
+      - name: Every answer in public/ping/vectors.json
+        working-directory: apps/ping/android
+        run: ./gradlew --no-daemon --console=plain :core:test
+
+  app:
+    name: Build the app and look inside it
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out Ping only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/ping/
+            /public/ping/
+          fetch-depth: 1
+      - name: Make gradlew
+        working-directory: apps/ping/android
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          Tools/wrapper.sh
+      - name: Build the debug app
+        working-directory: apps/ping/android
+        run: ./gradlew --no-daemon --console=plain :app:assembleDebug
+      - name: Check what it asks the phone for
+        working-directory: apps/ping/android
+        run: |
+          Tools/check-apk.sh app/build/outputs/apk/debug/app-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Ping-debug.apk"
+          ls -l "$RUNNER_TEMP/Ping-debug.apk"
+          sha256sum "$RUNNER_TEMP/Ping-debug.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Ping-debug-apk
+          path: ${{ runner.temp }}/Ping-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      # Lint reads the code for what the compiler lets through: a call this phone's Android doesn't have, a missing permission.
+      # A fault stops here. Advice is printed for a person to weigh.
+      - name: Lint
+        working-directory: apps/ping/android
+        run: |
+          ./gradlew --no-daemon --console=plain :app:lintDebug || failed=1
+          cat app/build/reports/lint-results-debug.txt 2>/dev/null || true
+          exit "${failed:-0}"
+
+  # The app is run here, on an emulated phone: pressed, held, asked for a later ping, flashed and sent.
+  # Then it's shut, and the walk waits for the later ping to arrive as a notification: once with the screen off,
+  # and once with the phone made to rest. Last, the phone is restarted. A picture of each step is kept.
+  # Most of the half hour this takes is waiting for pings that were asked for in five minutes.
+  walk:
+    name: Walk through it on an emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - name: Check out Ping only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/ping/
+            /public/ping/
+          fetch-depth: 1
+      - name: Make gradlew
+        working-directory: apps/ping/android
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          Tools/wrapper.sh
+      - name: Build the debug app
+        working-directory: apps/ping/android
+        run: ./gradlew --no-daemon --console=plain :app:assembleDebug
+      - name: Start an emulated phone
+        run: |
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          # Lets the emulator use the machine's own processor, which is the difference between minutes and an hour.
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          apps/ping/android/Tools/emulator.sh "$RUNNER_TEMP/emulator.log"
+      - name: Walk through the four plates
+        working-directory: apps/ping/android
+        run: |
+          sudo apt-get install -y -qq python3-pil > /dev/null 2>&1 || echo "No Pillow here, so the walk won't check colours."
+          adb install -r app/build/outputs/apk/debug/app-debug.apk
+          python3 Tools/walk.py "$RUNNER_TEMP/pictures"
+      - name: What the emulator said, if the walk went wrong
+        if: failure()
+        run: |
+          tail -30 "$RUNNER_TEMP/emulator.log" || true
+          timeout 30 adb logcat -d -t 400 '*:W' | grep -iE "officenoun|AndroidRuntime|FATAL" | tail -80 || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: Ping-android-pictures
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: warn
+          retention-days: 14
+      # Some readers of this run can see its log and not its files. This prints each picture small enough to read from the log.
+      - name: The pictures again, small, in the log
+        if: always()
+        run: python3 apps/ping/android/Tools/pictures.py "$RUNNER_TEMP/pictures"
+
+  # The build that would go to a store has everything it doesn't use taken out, and that can break an app that was
+  # working. So this one is made, looked inside, put on an emulated phone and started. It's signed with a key that
+  # is made here and thrown away with the machine. Nothing here can sign a build for a store.
+  ships:
+    name: Build the one that would ship, and see that it starts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Check out Ping only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/ping/
+            /public/ping/
+          fetch-depth: 1
+      - name: Make gradlew
+        working-directory: apps/ping/android
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          Tools/wrapper.sh
+      - name: Build the release app, unsigned, and check what it asks the phone for
+        working-directory: apps/ping/android
+        run: |
+          ./gradlew --no-daemon --console=plain :app:assembleRelease
+          Tools/check-apk.sh app/build/outputs/apk/release/app-release-unsigned.apk
+          ls -l app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Sign a copy with a throwaway key, so a phone will take it
+        working-directory: apps/ping/android
+        run: |
+          "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$RUNNER_TEMP/throwaway.jks" -storepass android -keypass android \
+            -alias walk -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Ping walk, O=thrown away"
+          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$apksigner" sign --ks "$RUNNER_TEMP/throwaway.jks" --ks-pass pass:android --key-pass pass:android \
+            --out "$RUNNER_TEMP/Ping-release-for-the-walk.apk" app/build/outputs/apk/release/app-release-unsigned.apk
+          "$apksigner" verify "$RUNNER_TEMP/Ping-release-for-the-walk.apk"
+      - name: Start an emulated phone
+        run: |
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          apps/ping/android/Tools/emulator.sh "$RUNNER_TEMP/emulator.log"
+      - name: Open it, press it and visit each plate
+        working-directory: apps/ping/android
+        run: |
+          sudo apt-get install -y -qq python3-pil > /dev/null 2>&1 || echo "No Pillow here, so the walk won't check colours."
+          adb install "$RUNNER_TEMP/Ping-release-for-the-walk.apk"
+          python3 Tools/walk.py "$RUNNER_TEMP/pictures" quick
+      - name: What the emulator said, if the walk went wrong
+        if: failure()
+        run: |
+          tail -30 "$RUNNER_TEMP/emulator.log" || true
+          timeout 30 adb logcat -d -t 400 '*:W' | grep -iE "officenoun|AndroidRuntime|FATAL" | tail -80 || true
+      - name: The pictures, small, in the log
+        if: always()
+        run: python3 apps/ping/android/Tools/pictures.py "$RUNNER_TEMP/pictures"
