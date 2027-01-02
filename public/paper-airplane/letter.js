@@ -1,0 +1,23 @@
+/* what's on the paper. it's a letter until you fold it, and then the two corners you can still see say who it's for */
+import { A, LETTER } from "./fold.js";
+const INK = "#13204d", LINE = "#8fb4ff", RED = "#c92c12";
+const CJK = /[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/;
+const HOW = [["1", "Fold it in half,", "and open it again."], ["2", "Top corners to", "the middle."], ["3", "And again."], ["4", "Shut it, then fold", "the wings down."], ["5", "Throw it."]];
+export const font = (s, z, w = 700) => CJK.test(s) ? `${w === 700 ? 900 : 500} ${z * .9}px "Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif` : `${w} ${z}px Jost,Futura,sans-serif`;
+/* break it into lines no wider than w. a word that's wider than the paper gets broken where it has to be */
+export function lines(c, s, z, w) { c.font = font(s, z); const out = []; for (const para of String(s).split("\n")) { let l = ""; for (const word of para.match(CJK.test(para) ? /[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]|[^\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]+/g : /\S+\s*/g) || [""]) { let q = word; if (c.measureText((l + q).trimEnd()).width > w && l) { out.push(l.trimEnd()); l = ""; } while (c.measureText(q.trimEnd()).width > w && q.length > 1) { let n = q.length; while (n > 1 && c.measureText(q.slice(0, n)).width > w) n--; out.push(q.slice(0, n)); q = q.slice(n); } l += q; } out.push(l.trimEnd()); } return out; }
+export function letter(c, { to = "", note = "", from = "" } = {}, { H = LETTER, guides = true, legal = false } = {}) {
+  c.save(); c.translate(A, 0); c.fillStyle = "#fff"; c.fillRect(-A, 0, 2 * A, H); c.lineCap = "butt"; c.textBaseline = "alphabetic";
+  if (legal) { c.fillStyle = "#9fc0e8"; for (let y = 1.42; y < H - .2; y += .36) c.fillRect(-A, y, 2 * A, .016); c.fillStyle = "#e58a7a"; c.fillRect(-A + .62, 0, .018, H); c.fillRect(-A + .67, 0, .018, H); }
+  if (guides && !legal) { c.strokeStyle = LINE; c.lineWidth = .018; const ray = (q, d) => { const t = Math.tan(q * Math.PI / 180), e = t * H <= A ? [t * H, H] : [A, A / t]; for (const s of q ? [1, -1] : [1]) { c.setLineDash(d); c.beginPath(); c.moveTo(0, 0); c.lineTo(s * e[0], e[1]); c.stroke(); } }; ray(0, [.16, .1]); ray(45, [.16, .1]); ray(22.5, [.16, .1]); ray(11.25, [.03, .09]); c.setLineDash([]);
+    const dot = (x, y, n) => { c.fillStyle = "#fff"; c.beginPath(); c.arc(x, y, .17, 0, 7); c.fill(); c.strokeStyle = LINE; c.lineWidth = .02; c.stroke(); c.fillStyle = "#33488f"; c.font = font(n, .22); c.textAlign = "center"; c.fillText(n, x, y + .077); }; dot(0, H - .42, "1"); for (const s of [1, -1]) { dot(s * (A - .42), A - .42, "2"); dot(s * (A - .30), A / Math.tan(Math.PI / 8) - .72, "3"); dot(s * (H * .1989 - .09), H - .42, "4"); }
+    /* how to, in the part nobody sees once it's folded */
+    c.fillStyle = "#33488f"; c.textAlign = "left"; HOW.forEach(([n, ...l], i) => l.forEach((q, j) => { c.font = `500 .148px Jost,Futura,sans-serif`; if (!j) c.fillText(n, .16, 8.02 + i * .44); c.fillText(q, .32, 8.02 + i * .44 + j * .18); })); c.textAlign = "right"; [...(to ? [] : ["Put their name on", "the wings.", ""]), "If a line and the", "paper don’t agree,", "trust the paper."].forEach((q, i) => c.fillText(q, -.2, 8.02 + i * .2)); c.fillStyle = "#8d93a8"; c.fillText("officenoun.xyz", -.2, H - .42); }
+  /* the letter */
+  const X = -A + .9, W = 2 * A - 1.75; let y = 1.5; c.textAlign = "left"; c.fillStyle = INK; if (to) { let z = .46; c.font = font(to, z); while (c.measureText(`${to},`).width > W && z > .2) { z -= .02; c.font = font(to, z); } c.fillText(`${to},`, X, y); y += .28; } let z = 1.5, l; for (;;) { l = lines(c, note, z, W); if (l.length * z * 1.16 < 4.7 - (to ? 0 : -.3) && Math.max(...l.map((s) => c.measureText(s).width)) <= W || z < .28) break; z -= .03; } c.font = font(note, z); for (const s of l) { y += z * 1.14; c.fillText(s, X, y); } if (from) { c.textAlign = "right"; c.font = font(from, .46); c.fillText(from, A - .85, y + .78); }
+  /* and the corners */
+  if (to) for (const s of [1, -1]) { c.save(); c.translate(s * 3.02, H - .24); c.rotate(-s * Math.PI / 2); c.textAlign = s > 0 ? "left" : "right"; c.fillStyle = RED; let q = .66; c.font = font(to, q); while (c.measureText(to).width > 1.42 + (.66 - q) * .7 && q > .2) { q -= .02; c.font = font(to, q); } c.fillText(to, 0, s > 0 ? q * .34 : q * .36); c.restore(); }
+  c.restore();
+}
+/* a picture of the paper, s pixels an inch */
+export function sheet(words, s = 110, o = {}) { const k = document.createElement("canvas"), H = o.H || LETTER; k.width = Math.round(2 * A * s); k.height = Math.round(H * s); const c = k.getContext("2d"); c.scale(s, s); letter(c, words, o); return k; }
