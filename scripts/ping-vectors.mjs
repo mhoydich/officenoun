@@ -11,6 +11,8 @@ import {
   HOME, LATER, LINES, MAX_FROM, MAX_LAMP, MAX_SAY, UNIT_MS, VERSION,
   bump, clean, dots, due, fold, ics, lampText, line, link, morse, pack, units, unpack,
 } from "../public/ping/core.js";
+import { INKED, NOUN, PALE } from "../public/ping/draw.js";
+import { OFFICE, SPECS, deskNoun, officeDay } from "../public/ping/noun.js";
 
 const wall = (d) => [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()];
 const at = ([y, m, d, h = 0, min = 0, s = 0]) => new Date(y, m - 1, d, h, min, s, 0);
@@ -65,11 +67,23 @@ export function make() {
     [{ day: 20270104, n: -2 }, [2027, 1, 4]], [{ day: 20261231, n: 40 }, [2027, 1, 1]], [{ day: 20271231, n: 999 }, [2027, 12, 31]],
   ].map(([tally, now]) => ({ tally, now, out: bump(tally, at(now)) }));
 
+  /* The office's day turns over at midnight in Los Angeles, whatever clock the phone keeps. These are instants, in milliseconds. */
+  const officeDays = [
+    Date.UTC(2020, 0, 1, 12), Date.UTC(2026, 7, 24, 6, 59, 59), Date.UTC(2026, 7, 24, 7), Date.UTC(2026, 7, 25, 6, 59, 59), Date.UTC(2026, 7, 25, 7),
+    Date.UTC(2026, 10, 1, 6, 59, 59), Date.UTC(2026, 10, 1, 7), Date.UTC(2026, 10, 2, 7, 59, 59), Date.UTC(2026, 10, 2, 8),
+    Date.UTC(2027, 0, 2, 7, 59, 59), Date.UTC(2027, 0, 2, 8), Date.UTC(2027, 2, 14, 7, 59, 59), Date.UTC(2027, 2, 14, 8), Date.UTC(2027, 2, 15, 6, 59, 59), Date.UTC(2027, 2, 15, 7),
+    Date.UTC(2028, 1, 29, 20), Date.UTC(2036, 7, 24, 7),
+  ].map((ms) => ({ ms, day: officeDay(new Date(ms)) }));
+
+  /* Who's at the desk: days 1 and 10 were drawn by hand, 11 to 20 have each of the ten heads once, 29 has nothing on its shirt, and the rest are far apart. */
+  const nouns = [1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 29, 131, 132, 365, 1000, 4242, 100000].map((day) => { const noun = deskNoun(day); return { day, out: noun && { says: noun.says, rows: noun.rows } }; });
+
   return {
     about: "Ping's rules as worked examples. The page (public/ping/core.js), the iPhone app and the Android app all have to give these answers. Made by scripts/ping-vectors.mjs.",
     version: VERSION, home: HOME, limits: { from: MAX_FROM, say: MAX_SAY, lamp: MAX_LAMP, unitMs: UNIT_MS },
     later: LATER.map(([key, label, minutes]) => ({ key, label, minutes })), lines: LINES,
     clean: cleaned, lamp, pack: packed, unpack: unpacked, due: dues, ics: files, fold: folded, line: said, bump: counted,
+    desk: { office: OFFICE, specs: SPECS, at: NOUN, pale: PALE, inked: INKED }, officeDay: officeDays, noun: nouns,
   };
 }
 
