@@ -13,7 +13,8 @@ export PATH="$ANDROID_HOME/platform-tools:$PATH"
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 
-yes | "$sdk/sdkmanager" --install "$image" emulator platform-tools > "$log.sdk" 2>&1 || { tail -30 "$log.sdk"; exit 1; }
+# "yes" is stopped as soon as the installer has finished reading, and that mustn't count as the installer failing.
+(yes || true) | "$sdk/sdkmanager" --install "$image" emulator platform-tools > "$log.sdk" 2>&1 || { tail -30 "$log.sdk"; exit 1; }
 echo no | "$sdk/avdmanager" create avd --force --name ping --package "$image" --device pixel_6
 "$ANDROID_HOME/emulator/emulator" -accel-check || true
 
