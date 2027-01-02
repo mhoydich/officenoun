@@ -1,0 +1,88 @@
+name: Ping for Android
+
+on:
+  push:
+    branches: ["ping/**"]
+    paths:
+      - apps/ping/android/**
+      - public/ping/vectors.json
+      - .github/workflows/ping-android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ping-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    name: The rules, against the shared examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out Ping only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/ping/
+            /public/ping/
+          fetch-depth: 1
+      # The machine's own Java 17 and Gradle are used to make gradlew. The Gradle that builds is the one pinned in the project.
+      - name: Make gradlew
+        working-directory: apps/ping/android
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          Tools/wrapper.sh
+      - name: Every answer in public/ping/vectors.json
+        working-directory: apps/ping/android
+        run: ./gradlew --no-daemon --console=plain :core:test
+
+  app:
+    name: Build the app and look inside it
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out Ping only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /apps/ping/
+            /public/ping/
+          fetch-depth: 1
+      - name: Make gradlew
+        working-directory: apps/ping/android
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          Tools/wrapper.sh
+      - name: Build the debug app
+        working-directory: apps/ping/android
+        run: ./gradlew --no-daemon --console=plain :app:assembleDebug
+      - name: Check what it asks the phone for
+        working-directory: apps/ping/android
+        run: |
+          Tools/check-apk.sh app/build/outputs/apk/debug/app-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Ping-debug.apk"
+          ls -l "$RUNNER_TEMP/Ping-debug.apk"
+          sha256sum "$RUNNER_TEMP/Ping-debug.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Ping-debug-apk
+          path: ${{ runner.temp }}/Ping-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      # Lint reads the code for what the compiler lets through: a call this phone's Android doesn't have, a missing permission.
+      # A fault stops here. Advice is printed for a person to weigh.
+      - name: Lint
+        working-directory: apps/ping/android
+        run: |
+          ./gradlew --no-daemon --console=plain :app:lintDebug || failed=1
+          cat app/build/reports/lint-results-debug.txt 2>/dev/null || true
+          exit "${failed:-0}"

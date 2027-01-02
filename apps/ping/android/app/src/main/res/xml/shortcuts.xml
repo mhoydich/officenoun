@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What shows when the icon is held: send one now, or ask for one in 20 minutes. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_ping_dark"
+        android:shortcutId="ping"
+        android:shortcutLongLabel="@string/shortcut_ping_long"
+        android:shortcutShortLabel="@string/shortcut_ping_short">
+        <intent
+            android:action="xyz.officenoun.ping.PING"
+            android:targetClass="xyz.officenoun.ping.MainActivity"
+            android:targetPackage="xyz.officenoun.ping" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_ping_dark"
+        android:shortcutId="later"
+        android:shortcutLongLabel="@string/shortcut_later_long"
+        android:shortcutShortLabel="@string/shortcut_later_short">
+        <intent
+            android:action="xyz.officenoun.ping.LATER"
+            android:targetClass="xyz.officenoun.ping.MainActivity"
+            android:targetPackage="xyz.officenoun.ping" />
+    </shortcut>
+</shortcuts>

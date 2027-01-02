@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ping</string>
+    <string name="channel_name">Pings you asked for</string>
+    <string name="channel_about">A ping you asked Ping to send you later.</string>
+    <string name="shortcut_ping_short">Send a ping</string>
+    <string name="shortcut_ping_long">Send a ping now</string>
+    <string name="shortcut_later_short">In 20 minutes</string>
+    <string name="shortcut_later_long">Ping me in 20 minutes</string>
+</resources>

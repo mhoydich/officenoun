@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The paper is there before the first screen is drawn, so nothing flashes white. -->
+    <style name="Theme.Ping" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/pink</item>
+    </style>
+</resources>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- To show a ping that was asked for later. Android asks the person the first time. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- So a ping can be felt, and so the lamp's marks can be. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Pings that were asked for are set again after the phone restarts. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- There is no INTERNET permission. Ping can't reach a network, and that's on purpose. -->
+
+    <!-- What Ping keeps stays on this phone: no backup to an account, and no copying to a new phone. -->
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/extraction"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Ping"
+        tools:targetApi="s">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Ping's own kind of link. The name and the words ride after the #. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="officenounping" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- Hears the alarm for a ping that was asked for, and shows it. -->
+        <receiver
+            android:name=".Ringer"
+            android:exported="false" />
+
+        <!-- Sets the waiting pings again after a restart or an update, because Android forgets alarms when it turns off. -->
+        <receiver
+            android:name=".Rearm"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
