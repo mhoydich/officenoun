@@ -1,0 +1,10 @@
+/* how far away everything in the hall is, and the way down it. it's one photograph, so this is worked out from the floor */
+const VX = 1215, VY = 725, FO = 1320, UP = 1.24, CX = 1060, CY = 682, Z = 1.2; export const W = 1080, H = 1350;
+export const at = (x, y, z) => { const s = FO / z; return [(VX + x * s - CX) * Z + W / 2, (VY + (UP - y) * s - CY) * Z + H / 2, s * Z]; };
+const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((q) => q / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/* a smooth way through [time, across, up, away] */
+export const along = (K, t) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], p = K[i - 1] || a, n = K[i + 2] || b, h = b[0] - a[0], u = Math.max(0, Math.min(1, (t - a[0]) / h)), u2 = u * u, u3 = u2 * u; return [1, 2, 3].map((j) => (2 * u3 - 3 * u2 + 1) * a[j] + (u3 - 2 * u2 + u) * (b[j] - p[j]) / (b[0] - p[0]) * h + (-2 * u3 + 3 * u2) * b[j] + (u3 - u2) * (n[j] - a[j]) / (n[0] - a[0]) * h); };
+/* turn a way of flying into what you'd see from where you're standing */
+export function seen(pos, vel, bank = 0) { const p = [pos[0], UP - pos[1], pos[2]], d = unit(p), X = unit([1 - d[0] * d[0], -d[0] * d[1], -d[0] * d[2]]), Y = cross(d, X), see = (v) => [dot(v, X), dot(v, Y), -dot(v, d)], n = unit([vel[0], -vel[1], vel[2]]); let u = [0, -1, 0]; u = unit(u.map((q, i) => q - n[i] * dot(u, n))); const s = cross(n, u); u = u.map((q, i) => q * Math.cos(bank) + s[i] * Math.sin(bank)); const a = see(n), b = see(u), r = [b[1] * a[2] - b[2] * a[1], b[2] * a[0] - b[0] * a[2], b[0] * a[1] - b[1] * a[0]]; return [0, 1, 2].map((i) => [r[i], -a[i], b[i]]); }
+/* in and out */
+export const FAR = [-.3, 15.2], IN = [[0, FAR[0] + .2, 1, FAR[1]], [.45, .5, 2.6, 13], [.95, .9, 4.0, 10.6], [1.4, -.1, 4.4, 9.2], [1.85, -1.35, 3.9, 8.0], [2.35, -1.75, 2.9, 6.8], [2.85, -1.2, 1.95, 5.5], [3.3, -.66, 1.15, 4.4]], OUT = [[0, -.5, .9, 3.9], [.4, -.35, 1.75, 5.6], [.9, .35, 2.7, 8.2], [1.4, .25, 2.5, 11.4], [1.95, FAR[0], 1.0, FAR[1]]];
