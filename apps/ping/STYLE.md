@@ -2,7 +2,7 @@
 
 One page for anybody building a Ping, on the web, a phone, or anywhere else.
 
-The web page is the reference. Its look is in `public/ping/ping.css` and `public/ping/draw.js`. The iPhone app follows it in `apps/ping/ios/App/Look.swift` and `Poster.swift`. If this page and the code disagree, the code is right and this page needs fixing.
+The web page is the reference. Its look is in `public/ping/ping.css` and `public/ping/draw.js`. The iPhone app follows it in `apps/ping/ios/App/Look.swift` and `Poster.swift`, and the Android app in `Look.kt` and `Poster.kt` under `apps/ping/android/app`. If this page and the code disagree, the code is right and this page needs fixing.
 
 ## The idea
 
@@ -27,7 +27,7 @@ It should look like a cheap print that came back slightly out of register, and i
 
 How they're used:
 
-- The ground is always the paper. Never pure white, and no dark mode that loses the paper. The iPhone app is fixed to the light appearance for this reason.
+- The ground is always the paper. Never pure white, and no dark mode that loses the paper. The iPhone app is fixed to the light appearance for this reason, and the Android app has no dark theme.
 - Shapes are filled with halftone dots or parallel lines, not flat colour. Dots for what travels, lines for what you press. Flat colour is kept for type and the four small chips.
 - Where two inks cross they darken, the way overprinted ink does (`multiply`). Every second layer sits a point or two out of register.
 - Nothing glows. No gradient washes, no shadows, no rounded cards. Boxes have square corners and a 2 point black rule.
@@ -90,6 +90,8 @@ The lamp's unit is 240 ms, so its fastest flash is about twice a second. The tes
 
 On iPhone a ping is a medium tap, a long one is the "success" pattern, and lamp marks are light for a dot and heavy for a dash. Sound follows the silent switch.
 
+On Android a ping is one short buzz, a long one is two, and lamp marks are short and light for a dot, longer and firmer for a dash. Sound plays at the media volume, which is what the volume keys change while Ping is open, because that's where people on Android expect an app's own sounds to be.
+
 ## Voice
 
 The desk answers in lower case, deadpan, with a full stop: "received." "that's one." "logged. nobody panic." The full list is in `public/ping/vectors.json` and every build uses the same lines.
@@ -98,9 +100,9 @@ Plain and friendly everywhere else. No exclamation marks, no hype.
 
 ## What every build holds to
 
-- Targets are at least 44 points.
+- Targets are at least 44 points, or 48dp on Android.
 - Everything still works at the largest text size, and reads aloud in a sensible order.
-- Reduce Motion stills the rings. The count and the desk's line still change.
+- Reduce Motion stills the rings, and so does Remove animations on Android. The count and the desk's line still change.
 - Nothing flashes faster than twice a second. The lamp lights only the circle unless somebody asks for the whole screen.
 - No sign-in, no ads, no trackers and nothing to buy in the first build.
 - No coin goes on Ping or next to it.
