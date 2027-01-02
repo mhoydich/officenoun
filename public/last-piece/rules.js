@@ -24,14 +24,15 @@ export const count = (n) => n < 1 ? "" : n === 1 ? "One person’s taken half." 
 /* what the last one on the plate is called, and where we found it. [the word, whose, what it comes to, where we read it] */
 export const NAMES = [
   ["la de la vergüenza", "Spain", "the one of shame", "The Local", "https://www.thelocal.es/20210311/why-do-spaniards-find-it-shameful-to-eat-the-last-piece-of-food"],
-  ["das Anstandsstück", "Germany", "the decency piece", "Transparent Language", "https://blogs.transparent.com/german/untranslatable-german-words-das-anstandsstuck/"],
+  ["das Anstandsstück", "Germany", "the decency piece", "Langenscheidt", "https://en.langenscheidt.com/german-english/anstandsstueck"],
   ["遠慮のかたまり", "Kansai, Japan", "a lump of holding back", "Maggie Sensei", "https://maggiesensei.com/?p=833"],
   ["関東の一つ残し", "Kanto, Japan", "Kanto’s one left over", "Walkerplus", "https://www.walkerplus.com/article/1114624/"],
-  ["schaambrokje", "the Netherlands", "a little bite of shame", "Serious Eats", "https://www.aol.com/unspoken-rule-dining-etiquette-breaking-230000704.html"],
+  ["schaambrokje", "the Netherlands", "a little bite of shame", "Serious Eats", "https://www.seriouseats.com/history-of-eating-the-last-piece-8719134"],
   ["the dyahe piece", "the Philippines", "the shy piece", "A Way with Words", "https://waywordradio.org/name-for-last-food/"],
-  ["la creanza", "Italy", "the good manners", "Serious Eats", "https://www.aol.com/unspoken-rule-dining-etiquette-breaking-230000704.html"],
-  ["trivselbit", "Sweden", "the comfort piece", "Serious Eats", "https://www.aol.com/unspoken-rule-dining-etiquette-breaking-230000704.html"],
+  ["la creanza", "Italy", "the good manners", "Serious Eats", "https://www.seriouseats.com/history-of-eating-the-last-piece-8719134"],
+  ["trivselbit", "Sweden", "the comfort piece", "Serious Eats", "https://www.seriouseats.com/history-of-eating-the-last-piece-8719134"],
   ["a vergoña", "Galicia, Spain", "the shame", "The Local", "https://www.thelocal.es/20210311/why-do-spaniards-find-it-shameful-to-eat-the-last-piece-of-food"],
   ["the manners piece", "an old one in English", "you’d leave it to be polite", "A Way with Words", "https://waywordradio.org/name-for-last-food/"],
+  ["แฟนหล่อ", "Thailand", "a handsome boyfriend. Whoever takes it gets one, so people race for it", "USC Digital Folklore Archives", "https://folklore.usc.edu/fan-lhor/"],
   ["(no name)", "Minnesota", "they cut it in half again", "MPR News", "https://www.mprnews.org/story/2016/09/21/just-take-the-last-piece-minnesota"],
 ];
