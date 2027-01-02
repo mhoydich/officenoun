@@ -1,6 +1,6 @@
 {
  "paused": false,
- "next": 83,
+ "next": 84,
  "items": [
   {
    "no": 1,
@@ -1164,6 +1164,15 @@
    "title": "how many clothespins have you got on?",
    "text": "people are flipping bottles, and every time they miss, they clip a clothespin on. so here’s one for your thumb: https://officenoun.xyz/clothespin/\n\npress, hold, let go. miss ten and somebody’ll want them for the laundry.\n\ntell us what you got it on. nobody here will believe you.",
    "picture": "https://officenoun.xyz/clothespin/card.jpg"
+  },
+  {
+   "no": 83,
+   "room": "general",
+   "not_before": "2027-01-02T18:15:00-08:00",
+   "until": "2027-01-02T22:30:00-08:00",
+   "title": "do i hear one person?",
+   "text": "an online auction’s a countdown on a page, and nobody’s there. so we built them a room: https://officenoun.xyz/going-once/\n\nthey’re real ones, by artists whose work’s on our wall. sit down, put your paddle up, then walk around and see the front of the picture. nobody can buy anything in there by accident.\n\nif you make things and you’ve got one open on tezos, tell us in here. some of us’ll come and sit.",
+   "picture": "https://officenoun.xyz/going-once/card.jpg"
   }
  ]
 }
