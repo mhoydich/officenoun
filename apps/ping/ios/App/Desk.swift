@@ -39,6 +39,8 @@ final class Desk: ObservableObject {
     @Published var tally: Ping.Tally?
     @Published var said = ""
     @Published var pulse: Pulse?
+    /// Who's at the desk: the Office Noun for the day. There's none for the office's first ten days.
+    @Published private(set) var noun: DeskNoun.Noun?
     @Published var lit = false
     @Published var pending: [Later] = []
     @Published var laterSaid = ""
@@ -59,6 +61,17 @@ final class Desk: ObservableObject {
         let n = memory.integer(forKey: "ping.tally.n")
         if n > 0 { tally = Ping.Tally(day: memory.integer(forKey: "ping.tally.day"), n: n) }
         from = Ping.clean(memory.string(forKey: "ping.from") ?? "", Ping.maxFrom)
+        whoIsIn()
+    }
+
+    /// How long a ring takes to travel out, and how long the Noun at the desk takes to fade back to pale once it has gone.
+    static let ringSeconds = 0.72
+    static let fadeSeconds = 0.48
+
+    /// The office's day turns over at midnight in Los Angeles, and there's a different Noun at the desk each day.
+    func whoIsIn() {
+        let day = DeskNoun.officeDay(Date())
+        if noun?.day != day { noun = DeskNoun.at(day) }
     }
 
     /// How many today. Yesterday's count doesn't carry over.
@@ -70,6 +83,7 @@ final class Desk: ObservableObject {
     // MARK: Pressing it
 
     func ping(long: Bool) {
+        whoIsIn()
         let next = Ping.bump(tally, now: Date())
         tally = next
         UserDefaults.standard.set(next.day, forKey: "ping.tally.day")
@@ -85,12 +99,12 @@ final class Desk: ObservableObject {
         }
     }
 
-    /// Sends rings out from the middle, `times` of them.
+    /// Sends rings out from the middle, `times` of them. The pulse is kept until the Noun at the desk has faded back as well.
     func ring(times: Int) {
         let now = Pulse(start: Date(), times: times)
         pulse = now
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(0.72 * Double(times) + 0.05))
+            try? await Task.sleep(for: .seconds(Desk.ringSeconds * Double(times) + Desk.fadeSeconds + 0.05))
             if self?.pulse == now { self?.pulse = nil }
         }
     }
@@ -143,6 +157,7 @@ final class Desk: ObservableObject {
     }
 
     func refresh() async {
+        whoIsIn()
         let requests = await UNUserNotificationCenter.current().pendingNotificationRequests()
         var found: [Later] = []
         for request in requests where request.identifier.hasPrefix("ping-") {

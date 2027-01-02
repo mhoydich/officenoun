@@ -50,9 +50,27 @@ The first screen is a poster, drawn from these numbers on a sheet 1080 wide and 
 - Three rings of dots, from 214 to 268, 330 to 384 and 446 to 500, each fainter than the last (1, 0.8, 0.6).
 - Dots sit on a grid 15 apart, tilted 0.26 radians.
 - The line screen in the middle is turned 0.6 radians the other way, one line every 11.
-- A press sends one ring of dots outward, the lines thicken for a third of a second, and the count in the corner goes up by one. That is the whole animation.
+- A press sends one ring of dots outward, the lines thicken for a third of a second, and the count in the corner goes up by one. The Noun at the foot is inked until the ring has gone. That is the whole animation.
 
 The word PING and the count are drawn as bent lines, not typeset, so they look the same everywhere.
+
+## The Noun at the desk
+
+Somebody's at the desk. It's the Office Noun for the day, the same one officenoun.xyz has on its front page, and it changes at midnight in Los Angeles. Day one was 24 August 2026.
+
+- **Whole, always.** Head, noggles and body together. Never a face, and never a pair of noggles alone.
+- **Where.** At the foot of the sheet, under the cyan bar. The 32 by 32 grid starts at 81, 1234, and a square is 3 units. The desk's line starts beside it, at 184 instead of 96.
+- **Pale at rest.** Four tones of the paper, light to dark: `#e9dfca`, `#ddd3bd`, `#cfc5ae`, `#b9ae96`. The noggles' frame is a tint of the pink, `#efbcc4`. A light lens is `#fbf6ea` and a dark one `#b9ae96`.
+- **Inked while a ping is out.** The same four tones in black: `#e2d8c3`, `#b5ab95`, `#5b5548`, `#25242a`. The frame is the rings' pink, `#e8246f`. A light lens stays `#fbf6ea` and a dark one is `#25242a`.
+- **Back to pale** over 480 ms once the ring has gone. With motion reduced it doesn't fade: it's inked for about a second, then pale.
+- **Never its own colours.** Those stay on the front page. Here a red tie and a blue one are both a tone of black, and only the noggles get a colour.
+- **It's pixel art.** On a phone every edge goes on a whole pixel. Nothing is smoothed.
+- **A screen reader is told who it is**: "Today's Office Noun: calendar head, smoke noggles, red tie".
+- **In print** (a placard, a poster, a post) there's no ping to wait for, so it's inked. One to a sheet, at the foot, beside the line.
+
+The rules are in `public/ping/noun.js`: which day it is, and the day's Noun as 32 rows of letters (`0` to `3` for the tones, `g`, `w` and `k` for the noggles' frame and the two halves of a lens). The phones can't read the site's trait file, so `scripts/ping-nouns.mjs` writes the parts out as `NounParts.kt` and `NounParts.swift`. `vectors.json` has the office's day for 17 instants and the Noun for 19 days, and every Ping has to give the same answers.
+
+The first ten office days were drawn by hand and have no grid, so there's no Noun at the foot for them and the line starts at the margin.
 
 ## Lettering
 

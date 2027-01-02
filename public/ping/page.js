@@ -1,5 +1,6 @@
 import { MAX_FROM, MAX_SAY, UNIT_MS, bump, clean, dayOf, dots, due, ics, lampText, line, link, morse, unpack } from "./core.js";
 import { frame, paper } from "./draw.js";
+import { deskNoun, officeDay } from "./noun.js";
 import { sound } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -12,7 +13,7 @@ const saved = (() => { try { const v = JSON.parse(window.localStorage.getItem(KE
 const state = {
   tally: saved.tally && typeof saved.tally === "object" ? saved.tally : null,
   later: Array.isArray(saved.later) ? saved.later.filter((l) => l && Number.isFinite(l.at)).map((l) => ({ at: l.at, say: clean(l.say, MAX_SAY) })).slice(0, 12) : [],
-  from: clean(saved.from, MAX_FROM), pulse: -1, lit: false, said: "",
+  from: clean(saved.from, MAX_FROM), pulse: -1, ink: 0, lit: false, said: "",
 };
 const keep = () => { try { window.localStorage.setItem(KEY, JSON.stringify({ tally: state.tally, later: state.later, from: state.from })); } catch { /* a private window. it still works, it just forgets */ } };
 const today = () => (state.tally && state.tally.day === dayOf(new Date()) ? state.tally.n : 0);
@@ -21,17 +22,39 @@ const today = () => (state.tally && state.tally.day === dayOf(new Date()) ? stat
 
 const view = $("view"), ctx = view.getContext("2d");
 const base = paper((w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; });
-const draw = () => frame(ctx, base, { pulse: state.pulse, lit: state.lit, n: today(), said: state.said });
 
-let spin = 0;
+/* Who's at the desk. It's a different Noun each office day, so it's looked up again when the day has turned. */
+const print = view.getAttribute("aria-label");
+let sitter = { day: 0, rows: null }, looked = 0;
+function who() {
+  const now = Date.now();
+  if (now - looked < 20000) return sitter.rows;
+  looked = now;
+  const day = officeDay(new Date(now));
+  if (day !== sitter.day) {
+    const noun = deskNoun(day);
+    sitter = { day, rows: noun ? noun.rows : null };
+    view.setAttribute("aria-label", noun ? `${print} At its foot, small, is today's Office Noun: ${noun.says}.` : print);
+  }
+  return sitter.rows;
+}
+const draw = () => frame(ctx, base, { pulse: state.pulse, ink: state.ink, lit: state.lit, n: today(), said: state.said, noun: who() });
+
+/* A ring goes out, and the Noun at the desk is inked for as long as it travels. Then it fades back to pale.
+   With motion reduced nothing travels: the circle thickens for a moment and the Noun stays inked a little longer. */
+let spin = 0, still = [];
 function ring(times = 1) {
-  window.cancelAnimationFrame(spin);
-  if (calm.matches) { state.pulse = 0.01; draw(); window.setTimeout(() => { state.pulse = -1; draw(); }, 220); return; }
-  const each = 720, start = window.performance.now();
+  window.cancelAnimationFrame(spin); still.forEach((t) => window.clearTimeout(t));
+  if (calm.matches) {
+    state.pulse = 0.01; state.ink = 1; draw();
+    still = [window.setTimeout(() => { state.pulse = -1; draw(); }, 220), window.setTimeout(() => { state.ink = 0; draw(); }, 900)];
+    return;
+  }
+  const each = 720, settle = 480, start = window.performance.now();
   const step = (now) => {
     const t = (now - start) / each;
-    if (t >= times) { state.pulse = -1; draw(); return; }
-    state.pulse = t % 1; draw(); spin = window.requestAnimationFrame(step);
+    if (t < times) { state.pulse = t % 1; state.ink = 1; } else { state.pulse = -1; state.ink = Math.max(0, 1 - (now - start - times * each) / settle); }
+    draw(); if (state.ink > 0) spin = window.requestAnimationFrame(step);
   };
   spin = window.requestAnimationFrame(step);
 }
@@ -115,7 +138,7 @@ for (const b of document.querySelectorAll("[data-in]")) b.addEventListener("clic
   $("later-said").textContent = `It's set for ${when(at.getTime())}. It rings if this page is open, and the calendar file works with it shut.`;
   if ("Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch { /* older browsers */ } }
 });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { document.title = "Ping · Office Noun"; catchUp(false); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { document.title = "Ping · Office Noun"; catchUp(false); draw(); } });
 
 // --- the lamp ---
 

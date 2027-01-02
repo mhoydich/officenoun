@@ -21,6 +21,10 @@ final class PingWalk: XCTestCase {
         note("first open", circle.value)
         keep("01-first-open")
 
+        let noun = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Today's Office Noun: ")).firstMatch
+        XCTAssertTrue(noun.waitForExistence(timeout: 6), "VoiceOver is told who's at the desk")
+        note("at the desk", noun.label)
+
         circle.tap()
         XCTAssertTrue(wait(circle, until: NSPredicate(format: "value BEGINSWITH %@", "\(before + 1) today.")), "one press is one ping")
         note("after one press", circle.value)

@@ -144,4 +144,46 @@ class VectorTest {
             assertEquals(Ping.Tally(out["day"].int(), out["n"].int()), Ping.bump(given, LocalDate.of(now[0], now[1], now[2])))
         }
     }
+
+    @Test
+    fun theOfficeKeepsTheSameDayAndPrintsTheNounInTheSameInks() {
+        val desk = all["desk"] as Map<String, Any?>
+        val office = desk["office"] as Map<String, Any?>
+        assertEquals(office["start"], DeskNoun.START_TEXT)
+        assertEquals(office["start"], DeskNoun.START.toString())
+        assertEquals(office["zone"], DeskNoun.ZONE)
+        val at = desk["at"] as Map<String, Any?>
+        assertEquals(listOf(at["x"].int(), at["y"].int(), at["cell"].int(), at["line"].int()), listOf(DeskNoun.X, DeskNoun.Y, DeskNoun.CELL, DeskNoun.LINE))
+        assertEquals(desk["pale"], DeskNoun.PALE.mapKeys { it.key.toString() })
+        assertEquals(desk["inked"], DeskNoun.INKED.mapKeys { it.key.toString() })
+        for (row in rows("officeDay")) {
+            val ms = row["ms"] as Long
+            assertEquals("the office's day at $ms", row["day"].int(), DeskNoun.officeDay(ms))
+        }
+    }
+
+    @Test
+    fun theSameDayDealsTheSameNoun() {
+        var drawn = 0
+        for (row in rows("noun")) {
+            val day = row["day"].int()
+            val out = row["out"] as Map<String, Any?>?
+            val noun = DeskNoun.at(day)
+            if (out == null) {
+                assertNull("day $day was drawn by hand", noun)
+                continue
+            }
+            drawn += 1
+            assertEquals("day $day", day, noun!!.day)
+            assertEquals("day $day", out["says"], noun.says)
+            assertEquals("day $day", out["rows"], noun.rows)
+            // It's the whole Noun, never a face or a pair of noggles alone.
+            assertEquals(DeskNoun.SIZE, noun.rows.size)
+            assertTrue("day $day has noggles", noun.rows.any { 'g' in it })
+            assertTrue("day $day has a head", noun.rows.take(11).any { row -> row.any { it in '0'..'3' } })
+            assertTrue("day $day has a body", noun.rows.last().any { it in '0'..'3' })
+        }
+        assertTrue("$drawn Nouns were checked", drawn >= 10)
+        for (day in -3..10) assertNull(DeskNoun.at(day))
+    }
 }

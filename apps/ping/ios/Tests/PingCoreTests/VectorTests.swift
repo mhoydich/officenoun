@@ -134,4 +134,43 @@ final class VectorTests: XCTestCase {
             XCTAssertEqual(Ping.bump(tally, now: now, calendar: calendar), Ping.Tally(day: out["day"] ?? 0, n: out["n"] ?? 0))
         }
     }
+
+    func testTheOfficeKeepsTheSameDayAndPrintsTheNounInTheSameInks() throws {
+        let desk = try XCTUnwrap(try vectors()["desk"] as? [String: Any])
+        let office = try XCTUnwrap(desk["office"] as? [String: String])
+        XCTAssertEqual(office["start"], DeskNoun.start)
+        XCTAssertEqual(office["zone"], DeskNoun.zone)
+        let at = try XCTUnwrap(desk["at"] as? [String: Int])
+        XCTAssertEqual([at["x"] ?? -1, at["y"] ?? -1, at["cell"] ?? -1, at["line"] ?? -1], [DeskNoun.x, DeskNoun.y, DeskNoun.cell, DeskNoun.line])
+        let named: ([Character: String]) -> [String: String] = { inks in Dictionary(uniqueKeysWithValues: inks.map { (String($0.key), $0.value) }) }
+        XCTAssertEqual(desk["pale"] as? [String: String], named(DeskNoun.pale))
+        XCTAssertEqual(desk["inked"] as? [String: String], named(DeskNoun.inked))
+        for row in try rows("officeDay") {
+            let ms = try XCTUnwrap(row["ms"] as? NSNumber).doubleValue
+            XCTAssertEqual(DeskNoun.officeDay(Date(timeIntervalSince1970: ms / 1000)), row["day"] as? Int, "the office's day at \(ms)")
+        }
+    }
+
+    func testTheSameDayDealsTheSameNoun() throws {
+        var drawn = 0
+        for row in try rows("noun") {
+            let day = try XCTUnwrap(row["day"] as? Int)
+            guard let out = row["out"] as? [String: Any] else {
+                XCTAssertNil(DeskNoun.at(day), "day \(day) was drawn by hand")
+                continue
+            }
+            drawn += 1
+            let noun = try XCTUnwrap(DeskNoun.at(day), "day \(day)")
+            XCTAssertEqual(noun.day, day)
+            XCTAssertEqual(noun.says, out["says"] as? String, "day \(day)")
+            XCTAssertEqual(noun.rows, out["rows"] as? [String], "day \(day)")
+            // It's the whole Noun, never a face or a pair of noggles alone.
+            XCTAssertEqual(noun.rows.count, DeskNoun.size)
+            XCTAssertTrue(noun.rows.contains { $0.contains("g") }, "day \(day) has noggles")
+            XCTAssertTrue(noun.rows.prefix(11).contains { $0.contains { "0123".contains($0) } }, "day \(day) has a head")
+            XCTAssertTrue((noun.rows.last ?? "").contains { "0123".contains($0) }, "day \(day) has a body")
+        }
+        XCTAssertGreaterThanOrEqual(drawn, 10)
+        for day in -3...10 { XCTAssertNil(DeskNoun.at(day)) }
+    }
 }
