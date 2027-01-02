@@ -71,7 +71,7 @@ async function init() {
     titleEl.textContent = film.title;
     subEl.textContent = film.subtitle;
     soundEl.textContent = film.sound;
-    downloadBtn.href = film.src;
+    downloadBtn.href = film.src.replace("/live/films/", "/live/films/save/");
     downloadBtn.download = `office-noun-${film.id}.mp4`;
     statusEl.textContent = "";
 
