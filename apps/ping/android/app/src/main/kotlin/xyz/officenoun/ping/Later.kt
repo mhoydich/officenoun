@@ -8,7 +8,8 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.content.edit
+import androidx.core.net.toUri
 import xyz.officenoun.ping.core.Ping
 
 /** A ping that was asked for: when it's due, and the few words with it. */
@@ -42,7 +43,7 @@ object Laters {
     private fun save(context: Context, all: List<Later>) {
         // The words have already been tidied, so there's no tab or new line in them to confuse this.
         val text = all.joinToString("\n") { "${it.at}\t${it.say}" }
-        context.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit().putString(KEY, text).apply()
+        context.getSharedPreferences(STORE, Context.MODE_PRIVATE).edit { putString(KEY, text) }
     }
 
     fun add(context: Context, later: Later) {
@@ -78,7 +79,7 @@ object Laters {
     /** Each ping's alarms are told apart by its time, so one can be taken off without touching the rest. */
     private fun ring(context: Context, later: Later, which: Int): PendingIntent {
         val intent = Intent(context, Ringer::class.java)
-            .setData(Uri.parse("ping:${later.at}"))
+            .setData("ping:${later.at}".toUri())
             .putExtra("at", later.at)
         return PendingIntent.getBroadcast(context, which, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
@@ -116,7 +117,7 @@ object Laters {
             context, 0,
             Intent(context, MainActivity::class.java)
                 .setAction(MainActivity.RANG)
-                .setData(Uri.parse("ping:${later.at}"))
+                .setData("ping:${later.at}".toUri())
                 .putExtra("say", later.say)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

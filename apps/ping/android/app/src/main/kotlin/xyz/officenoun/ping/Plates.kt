@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.provider.CalendarContract
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -74,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import kotlin.math.floor
 import kotlin.math.min
 import xyz.officenoun.ping.core.Ping
@@ -419,7 +419,7 @@ fun LampPlate(desk: Desk) {
 
 private fun browse(context: Context, address: String) {
     try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
+        context.startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
     } catch (_: ActivityNotFoundException) {
         // A phone with no browser has nowhere to show the page.
     }

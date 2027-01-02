@@ -7,6 +7,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.text.format.DateFormat
+import androidx.core.content.edit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -83,7 +84,7 @@ class Desk private constructor(private val app: Context) {
         get() = name
         set(value) {
             name = value
-            memory.edit().putString("from", Ping.clean(value, Ping.MAX_FROM)).apply()
+            memory.edit { putString("from", Ping.clean(value, Ping.MAX_FROM)) }
         }
 
     init {
@@ -102,7 +103,10 @@ class Desk private constructor(private val app: Context) {
     fun ping(long: Boolean) {
         val next = Ping.bump(tally, LocalDate.now())
         tally = next
-        memory.edit().putInt("tally.day", next.day).putInt("tally.n", next.n).apply()
+        memory.edit {
+            putInt("tally.day", next.day)
+            putInt("tally.n", next.n)
+        }
         said = if (long) "a long one. ${Ping.line(next.n)}" else Ping.line(next.n)
         ring(if (long) 2 else 1)
         if (long) {
