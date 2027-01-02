@@ -1,4 +1,4 @@
-import { W, LONGEST, ROOF, ready, stage, card } from "./sky.js";
+import { W, LONGEST, GROUND, ready, stage, card } from "./sky.js";
 import { OVER, advice, city, count, tidy, toHash, fromHash } from "./when.js";
 const $ = (id) => document.getElementById(id), view = $("view"), c = view.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const zone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; } })();
@@ -8,10 +8,10 @@ const a = advice(zone, Date.now()); $("head").textContent = a.head; for (const s
 let going = [], times = [], n = 0, raf = 0, ac = null; const t0 = performance.now(), now = () => (performance.now() - t0) / 1000;
 function ding(k) { try { if (!ac) { if (navigator.audioSession) navigator.audioSession.type = "playback"; ac = new (window.AudioContext || window.webkitAudioContext)(); } if (ac.state === "suspended") ac.resume(); const at = ac.currentTime + (calm ? .02 : .5), f = [587.3, 659.3, 740, 880, 987.8, 1174.7, 1318.5, 1480][k % 8]; for (const [m, g, d] of [[1, .16, 1.5], [2.01, .07, 1], [2.76, .035, .6]]) { const o = ac.createOscillator(), e = ac.createGain(); o.frequency.value = f * m; e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(g, at + .004); e.gain.exponentialRampToValueAtTime(.0001, at + d); o.connect(e).connect(ac.destination); o.start(at); o.stop(at + d + .05); } } catch { /* it's quiet, that's all */ } }
 const stamp = () => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" }).format(Date.now()).replace(/\u202f/g, " ").toLowerCase();
-function tell() { $("so").textContent = n === 1 ? "One in so far." : n === 100 ? "That’s a hundred. You can go to bed." : `${n} in so far.`; view.setAttribute("aria-label", `A roof at night with a couch, an owl and a mug lying on a blanket, looking up. ${n} meteor${n === 1 ? "" : "s"} in so far.`); }
+function tell() { $("so").textContent = n === 1 ? "One in so far." : n === 100 ? "That’s a hundred. You can go to bed." : `${n} in so far.`; view.setAttribute("aria-label", `A hill at night with a couch, an owl and a mug lying on a blanket, looking up. ${n} meteor${n === 1 ? "" : "s"} in so far.`); }
 function send(to) { ding(n); going.push({ t: now(), to, s: stamp(), in: false }); if (calm) { going.pop(); times.push(stamp()); n++; tell(); stage(c, 1, [], times); } else if (!raf) raf = requestAnimationFrame(tick); }
 function tick() { const t = now(); for (const g of going) if (!g.in && t - g.t > LONGEST * .64) { g.in = true; times.push(g.s); n++; tell(); } going = going.filter((g) => t - g.t < LONGEST); stage(c, t, going, times); raf = going.length || !document.hidden ? requestAnimationFrame(tick) : 0; }
-view.addEventListener("pointerdown", (e) => { const b = view.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * view.height; if (y < ROOF - 40) send([x, Math.max(60, y)]); });
+view.addEventListener("pointerdown", (e) => { const b = view.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * view.height; if (y < GROUND - 40) send([x, Math.max(60, y)]); });
 $("one").onclick = () => send([180 + Math.random() * 560, 480 + Math.random() * 300]);
 /* how many came in */
 const num = $("num"), by = $("by"), k = $("card").getContext("2d"), got = () => [count(num.value), tidy(by.value)];
